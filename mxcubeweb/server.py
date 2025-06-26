@@ -2,17 +2,18 @@ import atexit
 import logging
 import os
 import signal
-import traceback
 
 import flask_security
 import gevent
 import werkzeug
 from flask import (
     Flask,
+    jsonify,
     request,
 )
 from flask_socketio import SocketIO
 from spectree import SpecTree
+from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from mxcubeweb.core.components.user.database import (
@@ -24,6 +25,7 @@ from mxcubeweb.core.models.usermodels import (
     Role,
     User,
 )
+from mxcubeweb.core.security import init_security
 from mxcubeweb.core.util import networkutils
 
 
@@ -35,6 +37,7 @@ class Server:
     user_datastore = None
     db_session = None
     flask_socketio = None
+    limiter = None
 
     def __init__(self):
         raise NotImplementedError(
@@ -43,9 +46,11 @@ class Server:
 
     @staticmethod
     def exception_handler(e):
+        if isinstance(e, HTTPException):
+            return e
         err_msg = "Uncaught exception while calling %s" % request.path
         logging.getLogger("exceptions").exception(err_msg)
-        return err_msg + ": " + traceback.format_exc(), 409
+        return jsonify({"error": "Server error"}), 500
 
     @staticmethod
     def kill_processes():
@@ -77,6 +82,7 @@ class Server:
         Server.flask.wsgi_app = ProxyFix(Server.flask.wsgi_app)
         Server.flask.config.from_object(cfg.flask)
         Server.flask.register_error_handler(Exception, Server.exception_handler)
+        Server.limiter = init_security(Server.flask, cfg.flask)
 
         db_session = init_db(cfg.flask.USER_DB_PATH)
         Server.user_datastore = UserDatastore(

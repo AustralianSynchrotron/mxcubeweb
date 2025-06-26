@@ -20,7 +20,7 @@ class FlaskConfigModel(BaseModel):
         description="Flask secret key",
     )
     DEBUG: bool = Field(False, description="")
-    ALLOWED_CORS_ORIGINS: List[str] = Field(["*"], description="")
+    ALLOWED_CORS_ORIGINS: Optional[List[str]] = Field(["*"], description="")
     SECURITY_PASSWORD_SALT: str = Field("ASALT", description="")
     SECURITY_TRACKABLE: bool = Field(True, description="")
     USER_DB_PATH: str = Field("/tmp/mxcube-user.db", description="")
@@ -36,6 +36,28 @@ class FlaskConfigModel(BaseModel):
         "NONE",
         description="One of the strings ['SIGNED', 'ADHOC', NONE]",
     )
+    RATE_LIMITER_ENABLED: bool = False
+    RATELIMIT_DEFAULT: str = "150000 per day;6000 per hour"
+    RATELIMIT_STORAGE_URI: str = "memory://"
+    RATELIMIT_HEADERS_ENABLED: bool = True
+    ACCESS_LOG_ENABLED: bool = False
+    CSP_ENABLED: bool = False
+    CSP_POLICY: Dict[str, List[str]] = Field(
+        default_factory=lambda: {
+            "default-src": ["self"],
+            "script-src": ["self", "unsafe-inline", "unsafe-eval"],
+            "style-src": ["self", "unsafe-inline"],
+            "img-src": ["self", "data:", "blob:"],
+            "font-src": ["self"],
+            "connect-src": ["self", "wss:", "ws:"],
+            "frame-src": ["self"],
+            "object-src": ["none"],
+            "base-uri": ["self"],
+            "form-action": ["self"],
+        }
+    )
+    CSP_REPORT_ONLY: bool = False
+    CSP_REPORT_URI: str = ""
 
 
 class SSOConfigModel(BaseModel):
