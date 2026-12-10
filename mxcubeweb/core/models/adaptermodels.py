@@ -31,7 +31,10 @@ class HOModel(BaseModel):
 
 
 class HOActuatorModel(HOModel):
-    value: float = Field(0, description="Value of actuator (position)")
+    value: float | Tuple[float, float] = Field(
+        0,
+        description="Value of actuator (position)",
+    )
     limits: Tuple[float, float] = Field((-1, -1), description="Limits (min max)")
 
 
@@ -76,6 +79,13 @@ class HOBeamValueModel(BaseModel):
 
 class FloatValueModel(BaseModel):
     value: float = Field(0, description="Value of actuator (position)")
+
+
+class TupleValueModel(BaseModel):
+    value: Tuple[float, float] | None = Field(
+        None,
+        description="Tuple value of actuator (position)",
+    )
 
 
 class StrValueModel(BaseModel):

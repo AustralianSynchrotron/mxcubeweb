@@ -75,6 +75,8 @@ class SampleChanger(ComponentBase):
                 "type": "Sample",
                 "cell_no": s.get_cell_no() if hasattr(s, "get_cell_no") else 1,
                 "puck_no": s.get_basket_no() if hasattr(s, "get_basket_no") else 1,
+                "hotPuck": bool(getattr(s, "hot_puck", False)),  # Trays do not have hot_puck
+                "locationDisplay": getattr(s, "display_address", s.get_address()),
             }
             order.append(coords)
             samplesByCoords[coords] = sample_data["sampleID"]
@@ -128,6 +130,10 @@ class SampleChanger(ComponentBase):
                 "id": _getElementID(element),
                 "selected": element.is_selected(),
             }
+            if getattr(element, "hot_puck", False):
+                new_element["hot_puck"] = True
+            if hasattr(element, "display_name"):
+                new_element["display_name"] = element.display_name
 
             parent.setdefault("children", []).append(new_element)
 
@@ -137,8 +143,13 @@ class SampleChanger(ComponentBase):
 
         if HWR.beamline.sample_changer:
             root_name = HWR.beamline.sample_changer.get_address()
+            sample_changer_type = getattr(
+                HWR.beamline.sample_changer,
+                "__TYPE__",
+                HWR.beamline.sample_changer.__class__.__name__,
+            )
 
-            contents = {"name": root_name}
+            contents = {"name": root_name, "type": sample_changer_type}
 
             if hasattr(HWR.beamline.sample_changer, "get_room_temperature_mode"):
                 contents[
@@ -149,7 +160,7 @@ class SampleChanger(ComponentBase):
                 if element.is_present():
                     _addElement(contents, element)
         else:
-            contents = {"name": "OFFLINE"}
+            contents = {"name": "OFFLINE", "type": "OFFLINE"}
 
         return contents
 
@@ -268,36 +279,48 @@ class SampleChanger(ComponentBase):
     def unmount_sample_clean_up(self, sample):
         from mxcubeweb.routes import signals
 
+        res = False
+
         try:
             signals.sc_unload(sample["location"])
 
             if not sample["location"] == "Manual":
-                HWR.beamline.sample_changer.unload(sample["location"], wait=False)
+                res = HWR.beamline.sample_changer.unload(sample["location"], wait=True)
             else:
                 self.set_current_sample(None)
-                signals.sc_load_ready(sample["location"])
+                res = True
 
             msg = "[SC] unmounted %s" % sample["location"]
             logging.getLogger("MX3.HWR").info(msg)
-        except Exception:
-            msg = "[SC] sample could not be mounted"
+        except Exception as ex:
+            msg = f"[SC] sample could not be unmounted: {str(ex)}"
             logging.getLogger("MX3.HWR").exception(msg)
-            raise
+            logging.getLogger("user_level_log").error(
+                f"Failed to unmount sample: {str(ex)}"
+            )
+            raise RuntimeError(str(ex)) from ex
         else:
             HWR.beamline.queue_model.mounted_sample = ""
             HWR.beamline.sample_view.clear_all()
+        finally:
+            signals.sc_load_ready(sample["location"])
+
+        return res
 
     def mount_sample(self, sample):
         gevent.spawn(self.mount_sample_clean_up, sample)
         return self.get_sc_contents()
 
     def unmount_sample(self, sample):
-        self.unmount_sample_clean_up(sample)
+        gevent.spawn(self.unmount_sample_clean_up, sample)
         return self.get_sc_contents()
 
     def unmount_current(self):
-        location = HWR.beamline.sample_changer.get_loaded_sample().get_address()
-        self.unmount_sample_clean_up({"location": location})
+        loaded_sample = HWR.beamline.sample_changer.get_loaded_sample()
+        if not loaded_sample:
+            raise RuntimeError("No sample is currently loaded")
+        location = loaded_sample.get_address()
+        gevent.spawn(self.unmount_sample_clean_up, {"location": location})
 
         return self.get_sc_contents()
 
