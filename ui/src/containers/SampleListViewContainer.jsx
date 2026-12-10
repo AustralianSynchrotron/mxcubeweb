@@ -3,6 +3,7 @@ import React from 'react';
 import { bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
 import ReactDOM from 'react-dom';
+import { Navigate } from 'react-router-dom';
 import withNavigate from '../components/withNavigate.jsx';
 import loader from '../img/loader.gif';
 
@@ -17,8 +18,6 @@ import {
   InputGroup,
   Dropdown,
 } from 'react-bootstrap';
-
-import { MdGridView } from 'react-icons/md';
 
 import { LuSettings2 } from 'react-icons/lu';
 
@@ -54,6 +53,8 @@ import QueueSettings from './QueueSettings.jsx';
 
 import '../components/SampleGrid/SampleGridTable.css';
 import TooltipTrigger from '../components/TooltipTrigger.jsx';
+
+const SYNC_TOOLTIP = 'Synchronise sample list';
 
 class SampleListViewContainer extends React.Component {
   constructor(props) {
@@ -100,19 +101,22 @@ class SampleListViewContainer extends React.Component {
   }
 
   componentDidMount() {
-    const localStorageViewMode = localStorage.getItem('view-mode');
-    this.setViewMode(localStorageViewMode || this.props.viewMode.mode);
+    this.setViewMode('Table View');
   }
 
   setViewMode(mode) {
-    if (this.props.type.includes('FLEX') && mode.includes('Graphical')) {
+    const nextMode = this.props.type === 'PlateManipulator' ? 'Table View' : mode;
+
+    if (
+      this.props.type.includes('FLEX') &&
+      nextMode.includes('Graphical View')
+    ) {
       this.props.filter({ cellFilter: '1' });
     } else {
       this.props.filter({ cellFilter: '' });
     }
 
-    localStorage.setItem('view-mode', mode);
-    this.props.setViewMode(mode);
+    this.props.setViewMode(nextMode);
   }
 
   /**
@@ -623,11 +627,15 @@ class SampleListViewContainer extends React.Component {
   }
 
   getSynchronizationDropDownList() {
+    if (this.props.type === 'PlateManipulator') {
+      return null;
+    }
+
     if (this.props.loginData.limsName.length === 1) {
       return (
         <TooltipTrigger
           id="sync-samples-tooltip"
-          tooltipContent={`Synchronise sample list`}
+          tooltipContent={SYNC_TOOLTIP}
         >
           <Button
             className="nowrap-style"
@@ -701,6 +709,10 @@ class SampleListViewContainer extends React.Component {
   }
 
   render() {
+    if (this.props.type === 'PlateManipulator') {
+      return <Navigate to="/datacollection" replace />;
+    }
+
     const innerSearchIcon = (
       <DropdownButton
         variant="outline-secondary"
@@ -883,7 +895,7 @@ class SampleListViewContainer extends React.Component {
                     variant="outline-secondary"
                     id="dropdown-basic"
                   >
-                    <MdGridView size="1em" /> View Mode
+                    View Mode
                   </Dropdown.Toggle>
                   <Dropdown.Menu>
                     {this.props.viewMode.options.map((option) => (
@@ -987,6 +999,10 @@ class SampleListViewContainer extends React.Component {
  * @property {boolean} showConfirmClearQueue
  */
 function mapStateToProps(state) {
+  const sampleChangerType = state.sampleChanger.contents
+    ? state.sampleChanger.contents.type || state.sampleChanger.contents.name
+    : 'Mockup';
+
   return {
     loginData: state.login,
     queue: state.queue,
@@ -1000,9 +1016,7 @@ function mapStateToProps(state) {
     sampleChanger: state.sampleChanger,
     contextMenu: state.contextMenu.genericContextMenu,
     general: state.general,
-    type: state.sampleChanger.contents
-      ? state.sampleChanger.contents.name
-      : 'Mockup',
+    type: sampleChangerType,
   };
 }
 

@@ -53,6 +53,8 @@ import { SampleGridTableItem } from '../components/SampleGrid/SampleGridTableIte
 import { TaskItem } from '../components/SampleGrid/TaskItem';
 import TooltipTrigger from '../components/TooltipTrigger';
 
+const GRAPHICAL_VIEW = 'Graphical View';
+
 const SETTINGS = {
   dots: false,
   infinite: false,
@@ -109,7 +111,11 @@ class SampleGridTableContainer extends React.Component {
       this.props.queue.queue !== nextProps.queue.queue ||
       Object.keys(this.props.sampleList) !==
         Object.keys(nextProps.sampleList) ||
-      this.props.order !== nextProps.order
+      this.props.order !== nextProps.order ||
+      this.props.selected !== nextProps.selected ||
+      this.props.filterOptions !== nextProps.filterOptions ||
+      this.props.viewMode !== nextProps.viewMode ||
+      this.props.type !== nextProps.type
     );
   }
 
@@ -848,7 +854,7 @@ class SampleGridTableContainer extends React.Component {
                                     float: 'left',
                                   }}
                                 >
-                                  Puck {idxth + 1}
+                                  {puck.display_name || `Puck ${idxth + 1}`}
                                 </span>
                                 <span
                                   style={{
@@ -942,7 +948,7 @@ class SampleGridTableContainer extends React.Component {
               float: 'left',
             }}
           >
-            Puck {puck.name}
+            {puck.display_name || `Puck ${puck.name}`}
           </span>
           <span
             style={{
@@ -1255,16 +1261,52 @@ class SampleGridTableContainer extends React.Component {
   renderSampleChangerDrawing() {
     if (this.props.type.includes('CATS')) {
       return <SampleIsaraView cellSampleList={this.getSampleListBydCell} />;
-    } else if (
+    }
+
+    if (
       this.props.type.includes('FLEX') ||
       this.props.type.includes('Moc')
     ) {
       return <SampleFlexView cellSampleList={this.getSampleListBydCell} />;
     }
+
     return null;
   }
 
   render() {
+    const isPlateManipulator = this.props.type === 'PlateManipulator';
+
+    if (isPlateManipulator) {
+      return (
+        <div>
+          {this.props.contextMenu.show ? (
+            <MXContextMenu
+              id={this.props.contextMenu.id}
+              show={this.props.contextMenu.show}
+              x={this.props.contextMenu.x}
+              y={this.props.contextMenu.y}
+              showGenericContextMenu={this.props.showGenericContextMenu}
+            >
+              {this.renderContextMenu(this.props.contextMenu.id)}
+            </MXContextMenu>
+          ) : null}
+          <Row
+            className="samples-grid-table"
+            onMouseDown={this.onMouseDown}
+            onMouseUp={this.onMouseUp}
+            onMouseMove={this.onMouseMove}
+            xs="auto"
+            ref={(ref) => {
+              this.containerRef = ref;
+            }}
+          >
+            <div className="selection-rubber-band" id="selectionRubberBand" />
+            {this.renderManualSamples()}
+          </Row>
+        </div>
+      );
+    }
+
     return (
       <div>
         {this.props.contextMenu.show ? (
@@ -1278,7 +1320,7 @@ class SampleGridTableContainer extends React.Component {
             {this.renderContextMenu(this.props.contextMenu.id)}
           </MXContextMenu>
         ) : null}
-        {this.props.viewMode.mode === 'Graphical View' ? (
+        {this.props.viewMode.mode === GRAPHICAL_VIEW ? (
           <Row
             className="samples-grid-table"
             onMouseDown={this.onMouseDown}

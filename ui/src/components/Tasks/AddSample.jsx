@@ -54,7 +54,7 @@ function AddSample() {
           return;
         }
 
-        // Backend returns payload: [{ id, name, projects: [{ id, name }] }]
+        // Backend returns payload: [{ id, name, projects: [{ id, uuid, name }] }]
         const dataArr = Array.isArray(resp) ? resp : [];
         const labsNorm = dataArr.map(({ id, name }) => ({ id, name }));
         const projMap = {};
@@ -86,23 +86,26 @@ function AddSample() {
   async function addAndMount(params) {
     // Create the hand-mounted sample in the database
     try {
-      // Map selected names to IDs to call createHandMountedSample
+      // Map the selected project name to its UUID for sample creation
       const project = (projectsByLab[params.labName] || []).find(
         (p) => p.name === params.projectName,
       );
-      const projectId = project?.id;
-      if (!projectId) {
+      const projectUuid = project?.uuid;
+      if (!projectUuid) {
         throw new Error('No project selected or project not found for selected lab');
       }
 
+      const notes = params.notes?.trim();
       const limsSample = await createHandMountedSample({
-        project_id: projectId,
+        project_uuid: projectUuid,
         sample_name: params.sampleName,
+        ...(notes ? { notes } : {}),
       });
       // Add limsID to sample data. This is used by the back-end to launch prefect flows
       const sampleData = getSampleData({
         ...params,
-        projectId,
+        ...(notes ? { notes } : {}),
+        projectId: project.id,
         limsID: limsSample?.id,
       });
 
@@ -219,6 +222,18 @@ function AddSample() {
               <Form.Control.Feedback type="invalid">
                 {errors.projectName?.message}
               </Form.Control.Feedback>
+            </Col>
+          </Form.Group>
+          <Form.Group as={Row} className="mb-3" controlId="notes">
+            <Col sm={4}>
+              <Form.Label column>Notes</Form.Label>
+            </Col>
+            <Col sm={8}>
+              <Form.Control
+                as="textarea"
+                rows={1}
+                {...register('notes')}
+              />
             </Col>
           </Form.Group>
         </Modal.Body>

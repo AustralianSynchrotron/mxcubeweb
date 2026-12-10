@@ -9,8 +9,28 @@ import validator from '@rjsf/validator-ajv8';
 
 import styles from './GenericEquipmentControl.module.css';
 
+// Remove underscores and hyphens, capitalise the first letter of each word.
+const formatLabel = (value = '') =>
+  value
+    .replaceAll(/[_-]+/gu, ' ')
+    .trim()
+    .replaceAll(/\b\w/gu, (char) => char.toUpperCase());
+
+function singleFieldTemplate(props) {
+  const { classNames, help, description, errors, children } = props;
+  return (
+    <div className={classNames}>
+      {description}
+      {children}
+      {errors}
+      {help}
+    </div>
+  );
+}
+
 export default function GenericEquipmentControl(props) {
   const { equipment, executeCommand } = props;
+  const isReady = equipment.state === 'READY';
 
   function handleRunCommand(cmd, formData) {
     executeCommand(equipment.name, cmd, formData);
@@ -18,20 +38,34 @@ export default function GenericEquipmentControl(props) {
 
   function renderParameters(key) {
     const attr = equipment.commands[key];
+    const displayName = formatLabel(key);
 
     if (attr.signature.length > 0) {
       const schema = JSON.parse(attr.schema);
+      const fieldCount = Object.keys(schema.properties || {}).length;
+      const singleFieldForm = fieldCount === 1;
+      const uiSchema = {
+        value: {
+          'ui:label': false,
+        },
+      };
+      const formSchema = {
+        ...schema,
+        title: '',
+      };
 
       return (
         <div>
           <Form
             validator={validator}
             onSubmit={(formData, e) => handleRunCommand(key, formData.formData)}
-            disabled={equipment.state !== 'READY'}
-            schema={schema}
+            disabled={!isReady}
+            schema={formSchema}
+            uiSchema={uiSchema}
+            templates={singleFieldForm ? { FieldTemplate: singleFieldTemplate } : {}}
           >
             <Button className="mt-3" variant="outline-secondary" type="submit">
-              <b>Run {key}</b>
+              <b>Run {displayName}</b>
             </Button>
           </Form>
         </div>
@@ -47,7 +81,7 @@ export default function GenericEquipmentControl(props) {
           type="submit"
           onClick={(e) => handleRunCommand(key, {})}
         >
-          <b>Run {key}</b>
+          <b>Run {displayName}</b>
         </Button>
       </span>
     );
@@ -59,35 +93,49 @@ export default function GenericEquipmentControl(props) {
         return null;
       }
 
+      const displayName = formatLabel(key);
+      // disable setting commands if equipment is not ready
       return (
         <span key={key}>
-          <OverlayTrigger
-            trigger={['click']}
-            placement="right"
-            overlay={
-              <Popover className={styles.cmdPopover}>
-                <Popover.Header as="h3">
-                  <b>{key}</b>
-                </Popover.Header>
-                <Popover.Body>
-                  <Row className={styles.cmdPopoverBody}>
-                    <Col className="col-xs-4">{renderParameters(key)}</Col>
-                    <Col className="col-xs-8">
-                      <div>
-                        <h3>Last result</h3>
-                        <pre>{equipment.msg}</pre>
-                      </div>
-                    </Col>
-                  </Row>
-                </Popover.Body>
-              </Popover>
-            }
-            rootClose
-          >
-            <Button className="mt-3" variant="outline-secondary" type="submit">
-              <b>{key}</b>
+          {isReady ? (
+            <OverlayTrigger
+              trigger={['click']}
+              placement="right"
+              overlay={
+                <Popover className={styles.cmdPopover}>
+                  <Popover.Header as="h3">
+                    <b>{displayName}</b>
+                  </Popover.Header>
+                  <Popover.Body>
+                    <Row className={styles.cmdPopoverBody}>
+                      <Col className="col-xs-4">{renderParameters(key)}</Col>
+                      <Col className="col-xs-8">
+                        <div>
+                          <h3>Last result</h3>
+                          <pre>{equipment.msg}</pre>
+                        </div>
+                      </Col>
+                    </Row>
+                  </Popover.Body>
+                </Popover>
+              }
+              rootClose
+            >
+              <Button className="mt-3" variant="outline-secondary" type="submit">
+                <b>{displayName}</b>
+              </Button>
+            </OverlayTrigger>
+          ) : (
+            <Button
+              className="mt-3"
+              variant="outline-secondary"
+              type="button"
+              disabled
+              title="Equipment is busy"
+            >
+              <b>{displayName}</b>
             </Button>
-          </OverlayTrigger>
+          )}
         </span>
       );
     });
@@ -103,7 +151,7 @@ export default function GenericEquipmentControl(props) {
             <>
               <EquipmentState
                 state={equipment.state}
-                equipmentName={equipment.name}
+                equipmentName={formatLabel(equipment.name)}
               />
               <BsChevronDown className={styles.chevron} size="1em" />
             </>

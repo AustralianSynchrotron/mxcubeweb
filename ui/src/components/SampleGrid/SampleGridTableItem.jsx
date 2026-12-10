@@ -89,6 +89,11 @@ export class SampleGridTableItem extends React.Component {
     return name;
   }
 
+  sampleLocationDisplay() {
+    const { location, locationDisplay } = this.props.sampleData;
+    return locationDisplay || location;
+  }
+
   sampleInformation() {
     const { sampleData } = this.props;
     const limsData = (
@@ -123,7 +128,7 @@ export class SampleGridTableItem extends React.Component {
       <div>
         <div className="row">
           <span className="col-sm-6">Location:</span>
-          <span className="col-sm-6">{sampleData.location}</span>
+          <span className="col-sm-6">{this.sampleLocationDisplay()}</span>
           <span className="col-sm-6">Data matrix:</span>
           <span className="col-sm-6">{sampleData.code}</span>
         </div>
@@ -226,7 +231,7 @@ export class SampleGridTableItem extends React.Component {
                 style={{ pointerEvents: 'none' }}
                 className={`ps-1 pe-1 ${scLocationClasses}`}
               >
-                {this.props.sampleData.location} {this.currentSampleText()}
+                {this.sampleLocationDisplay()} {this.currentSampleText()}
               </div>
             </div>
             {this.seqId()}

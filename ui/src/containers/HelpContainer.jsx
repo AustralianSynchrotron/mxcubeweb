@@ -4,9 +4,9 @@ import { Container, Card, Row, Col, Button, Form } from 'react-bootstrap';
 
 import { sendFeedback } from '../api/login';
 
-import characterisation from '../help_videos/mx3-characterisation.ogv';
-import interleaved from '../help_videos/mx3-interleaved.ogv';
-import mesh from '../help_videos/mx3-mesh.ogv';
+// import characterisation from '../help_videos/mx3-characterisation.ogv';
+// import interleaved from '../help_videos/mx3-interleaved.ogv';
+// import mesh from '../help_videos/mx3-mesh.ogv';
 
 export class HelpContainer extends React.Component {
   constructor(props) {

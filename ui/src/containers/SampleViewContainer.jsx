@@ -60,7 +60,9 @@ class SampleViewContainer extends Component {
     }
 
     const { sourceScale, imageRatio } = this.props.sampleViewState;
-    const { currentSampleID } = this.props;
+    const activeSampleID =
+      this.props.currentSampleID || this.props.loadedSample.address;
+    const activeSampleData = this.props.sampleList[activeSampleID];
     const [points, lines, grids, twoDPoints] = [{}, {}, {}, {}];
     const selectedGrids = [];
 
@@ -127,7 +129,7 @@ class SampleViewContainer extends Component {
                   className={motorInputStyles.label}
                   htmlFor="ApertureInput"
                 >
-                  Beam size
+                  Grid Size
                 </label>
                 <ApertureInput />
               </div>
@@ -135,8 +137,8 @@ class SampleViewContainer extends Component {
               {this.props.mode === 'SSX-CHIP' && (
                 <SSXChipControl
                   showForm={this.props.showForm}
-                  currentSampleID={currentSampleID}
-                  sampleData={this.props.sampleList[currentSampleID]}
+                  currentSampleID={activeSampleID}
+                  sampleData={activeSampleData}
                   defaultParameters={this.props.defaultParameters}
                   groupFolder={this.props.groupFolder}
                   hardwareObjects={this.props.hardwareObjects}
@@ -148,7 +150,9 @@ class SampleViewContainer extends Component {
                   sendExecuteCommand={this.props.sendExecuteCommand}
                 />
               )}
-              {this.props.sampleChangerContents.name === 'PlateManipulator' && (
+              {(this.props.sampleChangerContents.type ||
+                this.props.sampleChangerContents.name) ===
+                'PlateManipulator' && (
                 <PlateManipulator
                   contents={this.props.sampleChangerContents}
                   loadedSample={this.props.loadedSample}
@@ -185,8 +189,8 @@ class SampleViewContainer extends Component {
                 updateTask={this.props.updateTask}
                 availableMethods={this.props.availableMethods}
                 showForm={this.props.showForm}
-                sampleID={currentSampleID}
-                sampleData={this.props.sampleList[currentSampleID]}
+                sampleID={activeSampleID}
+                sampleData={activeSampleData}
                 defaultParameters={this.props.defaultParameters}
                 workflows={this.props.workflows}
                 savedPointId={this.props.sampleViewState.savedPointId}
