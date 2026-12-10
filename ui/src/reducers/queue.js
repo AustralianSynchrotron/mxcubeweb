@@ -49,6 +49,17 @@ function queueReducer(state = INITIAL_STATE, action = {}) {
         clearAllLastUsedParameters();
       }
 
+      if (!action.sampleID) {
+        const queue = state.queue.filter(
+          (value) => value !== state.currentSampleID,
+        );
+        return {
+          ...state,
+          queue,
+          currentSampleID: null,
+        };
+      }
+
       return {
         ...state,
         currentSampleID: action.sampleID,

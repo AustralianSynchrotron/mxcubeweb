@@ -1,5 +1,4 @@
 import { showErrorPanel } from './general';
-import { clearCurrentSample } from './queue'; // eslint-disable-line import/no-cycle
 import {
   fetchLoadedSample,
   fetchSampleChangerContents,
@@ -107,7 +106,6 @@ export function unmountSample() {
   return async (dispatch) => {
     try {
       await sendUnmountCurrentSample();
-      dispatch(clearCurrentSample());
     } catch (error) {
       dispatch(showErrorPanel(true, error.response.headers.get('message')));
     }

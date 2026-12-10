@@ -43,6 +43,13 @@ import GenericEquipment from '../components/Equipment/GenericEquipment';
 import GenericEquipmentControl from '../components/Equipment/GenericEquipmentControl';
 
 function EquipmentContainer(props) {
+  const sampleChangerType = props.contents?.type || props.contents?.name;
+  const hasDisplayableCommands = (obj) =>
+    obj &&
+    obj.commands &&
+    !Array.isArray(obj.commands) &&
+    Object.values(obj.commands).some((cmd) => cmd?.display);
+
   return (
     <Container fluid className="mt-3">
       <Row className="d-flex">
@@ -52,7 +59,7 @@ function EquipmentContainer(props) {
             name={props.contents?.name}
             initialOpen
           >
-            {props.contents.name === 'PlateManipulator' ? (
+            {sampleChangerType === 'PlateManipulator' ? (
               <Row className="row">
                 <Col sm={6}>
                   <PlateManipulator
@@ -129,10 +136,7 @@ function EquipmentContainer(props) {
             <Col sm={12}>
               {Object.entries(props.beamline.hardwareObjects).map(([key]) => {
                 const obj = props.beamline.hardwareObjects[key];
-                if (
-                  !Array.isArray(obj.commands) &&
-                  Object.values(obj.commands).length > 0
-                ) {
+                if (hasDisplayableCommands(obj)) {
                   return (
                     <GenericEquipmentControl
                       equipment={obj}

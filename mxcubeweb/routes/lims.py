@@ -90,18 +90,19 @@ def init_route(app, server, url_prefix):  # noqa: C901
         """Create a hand-mounted sample in the LIMS.
 
         Request JSON:
-          { "project_id": int, "sample_name": str }
+          { "project_uuid": str, "sample_name": str, "notes": str | null }
 
         Response JSON:
           { "id": int }
         """
         try:
             body = request.get_json(force=True) or {}
-            project_id = body.get("project_id")
+            project_uuid = body.get("project_uuid")
             sample_name = body.get("sample_name")
-            if not project_id or not sample_name:
+            notes = body.get("notes")
+            if not project_uuid or not sample_name:
                 return (
-                    "Missing 'project_id' or 'sample_name'",
+                    "Missing 'project_uuid' or 'sample_name'",
                     409,
                     {
                         "Content-Type": "application/json",
@@ -109,7 +110,11 @@ def init_route(app, server, url_prefix):  # noqa: C901
                     },
                 )
 
-            sample_id = app.lims.add_hand_mounted_sample(project_id, sample_name)
+            sample_id = app.lims.add_hand_mounted_sample(
+                project_uuid,
+                sample_name,
+                notes=notes,
+            )
             return jsonify({"id": sample_id})
         except Exception as ex:
             logging.getLogger("MX3.HWR").error(str(ex))

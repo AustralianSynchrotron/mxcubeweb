@@ -2,9 +2,12 @@ from mxcubeweb.core.adapter.adapter_base import ActuatorAdapterBase
 from mxcubeweb.core.models.adaptermodels import (
     FloatValueModel,
     HOActuatorValueChangeModel,
+    TupleValueModel,
 )
 from mxcubeweb.core.util.adapterutils import export
 from mxcubeweb.core.util.networkutils import RateLimited
+
+from mxcubecore.HardwareObjects.ANSTO.BeamSize import BeamSize
 
 
 class ActuatorAdapter(ActuatorAdapterBase):
@@ -51,7 +54,7 @@ class ActuatorAdapter(ActuatorAdapterBase):
         self._ho.set_value(float(value.value))
 
     @export
-    def _get_value(self) -> FloatValueModel:
+    def _get_value(self) -> FloatValueModel | TupleValueModel:
         """
         Read the energy.
         Returns:
@@ -60,9 +63,13 @@ class ActuatorAdapter(ActuatorAdapterBase):
             ValueError: When value for any reason can't be retrieved.
         """
         try:
+            if isinstance(self._ho, BeamSize):
+                return TupleValueModel(**{"value": self._ho.get_value()})
             return FloatValueModel(**{"value": self._ho.get_value()})
         except (AttributeError, TypeError):
             raise ValueError("Could not get value")
+        except Exception as ex:
+            raise ValueError(f"Could not get value: {ex}")
 
     def stop(self):
         """

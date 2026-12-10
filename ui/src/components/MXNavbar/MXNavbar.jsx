@@ -11,11 +11,15 @@ function MXNavbar() {
   const selectedProposal = useSelector((state) => state.login.selectedProposal);
   const { username, fullname } = useSelector((state) => state.login.user);
   const inControl = useSelector((state) => state.login.user.inControl);
+  const sampleChangerType = useSelector(
+    (state) => state.sampleChanger.contents?.type || state.sampleChanger.contents?.name,
+  );
 
   const mode = useSelector((state) => state.general.mode);
   const numObservers = useSelector(
     (state) => state.remoteAccess.observers.length,
   );
+  const showSampleTab = sampleChangerType !== 'PlateManipulator';
 
   const [expanded, toggle] = useState(false);
   const { pathname } = useLocation();
@@ -50,9 +54,11 @@ function MXNavbar() {
         </Navbar.Toggle>
         <Navbar.Collapse id="responsive-navbar-nav">
           <Nav className={styles.mainNav}>
-            <Nav.Link as={NavLink} className={styles.navLink} to="/samplegrid">
-              Samples
-            </Nav.Link>
+            {showSampleTab && (
+              <Nav.Link as={NavLink} className={styles.navLink} to="/samplegrid">
+                Samples
+              </Nav.Link>
+            )}
             <Nav.Link
               as={NavLink}
               className={styles.navLink}

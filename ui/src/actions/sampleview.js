@@ -158,14 +158,18 @@ export function setGridOverlay(level) {
 
 export function toggleDrawGrid() {
   return async (dispatch, getState) => {
-    const { sampleview, queue } = getState();
+    const { sampleview, queue, sampleChanger } = getState();
 
     // Stop three-click centring if active
     if (sampleview.clickCentring) {
       await dispatch(abortCentring());
     }
 
-    if (!sampleview.drawGrid && !queue.currentSampleID) {
+    if (
+      !sampleview.drawGrid &&
+      !queue.currentSampleID &&
+      !sampleChanger.loadedSample.address
+    ) {
       dispatch(showErrorPanel(true, 'There is no sample mounted'));
       return;
     }

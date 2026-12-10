@@ -1985,6 +1985,10 @@ class Queue(ComponentBase):
         )
 
         HWR.beamline.queue_manager.connect(
+            "queue_execution_failed", signals.queue_execution_failed
+        )
+
+        HWR.beamline.queue_manager.connect(
             "queue_paused", signals.queue_execution_paused
         )
 

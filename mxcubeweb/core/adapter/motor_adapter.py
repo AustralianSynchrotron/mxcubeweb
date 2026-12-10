@@ -2,6 +2,7 @@ from mxcubeweb.core.adapter.adapter_base import ActuatorAdapterBase
 from mxcubeweb.core.models.adaptermodels import (
     FloatValueModel,
     HOActuatorValueChangeModel,
+    TupleValueModel,
 )
 from mxcubeweb.core.util.networkutils import RateLimited
 
@@ -35,7 +36,7 @@ class MotorAdapter(ActuatorAdapterBase):
         self._ho.set_value(float(value.value))
         return self.get_value()
 
-    def _get_value(self) -> FloatValueModel:
+    def _get_value(self) -> FloatValueModel | TupleValueModel:
         """
         Read the detector distance.
         Returns:
@@ -47,6 +48,9 @@ class MotorAdapter(ActuatorAdapterBase):
             value = self._ho.get_value()
         except (TypeError, AttributeError):
             value = 0.0
+
+        if isinstance(value, tuple):
+            return TupleValueModel(**{"value": value})
 
         return FloatValueModel(**{"value": value})
 

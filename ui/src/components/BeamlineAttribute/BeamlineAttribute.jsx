@@ -5,19 +5,34 @@ import BeamlineAttributeForm from './BeamlineAttributeForm';
 import styles from './BeamlineAttribute.module.css';
 import { HW_STATE } from '../../constants';
 
+function formatAttributeValue(value, format, precision) {
+  if (value === null) {
+    return '-';
+  }
+
+  if (Array.isArray(value)) {
+    return value.join(' x ');
+  }
+
+  if (typeof value === 'number') {
+    return format === 'expo'
+      ? value.toExponential(precision)
+      : value.toFixed(precision);
+  }
+
+  return String(value);
+}
+
 function BeamlineAttribute(props) {
   const { attribute, format, precision = 1, suffix, onSave, onCancel } = props;
   const { state, value = 0, step = 0.1, msg, readonly = false } = attribute;
 
   const isBusy = state === HW_STATE.BUSY;
+  const isTupleValue = Array.isArray(value);
 
   const btnRef = useRef(null);
 
-  const valStr = value
-    ? format === 'expo'
-      ? value.toExponential(precision)
-      : value.toFixed(precision)
-    : '-';
+  const valStr = formatAttributeValue(value, format, precision);
 
   if (readonly) {
     return (

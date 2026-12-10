@@ -4,9 +4,17 @@ import { Alert } from 'react-bootstrap';
 const VARIANTS = {
   READY: 'success',
   MOVING: 'warning',
+  DRYING: 'warning',
   LOADING: 'warning',
   DISABLED: 'danger',
 };
+
+// Remove underscores and hyphens, capitalise the first letter of each word.
+const formatLabel = (value = '') =>
+  value
+    .replaceAll(/[_-]+/gu, ' ')
+    .trim()
+    .replaceAll(/\b\w/gu, (char) => char.toUpperCase());
 
 export default function EquipmentState(props) {
   const { state, equipmentName } = props;
@@ -21,7 +29,7 @@ export default function EquipmentState(props) {
       }}
       variant={VARIANTS[state] || 'danger'}
     >
-      {equipmentName} <b>{state}</b>
+      {formatLabel(equipmentName)} <b>{state}</b>
     </Alert>
   );
 }

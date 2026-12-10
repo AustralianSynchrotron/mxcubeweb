@@ -1,6 +1,7 @@
 from gevent import monkey
 
-monkey.patch_all(thread=False)
+# queue=False needed for ophyd to work with gevent>=25
+monkey.patch_all(thread=False, queue=False)
 
 # Disabling E402 (module level import not at top of file)
 # for the lines below as we are monkey patching
