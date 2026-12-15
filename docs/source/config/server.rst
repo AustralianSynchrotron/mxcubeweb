@@ -80,6 +80,38 @@ Default value is ``/tmp/mxcube-user.db``.
 List of origins that are allowed to connect to this server.
 This list is passed via ``cors_allowed_origins`` parameter to the `SocketIO <https://flask-socketio.readthedocs.io/en/latest/api.html#flask_socketio.SocketIO>`_ class constructor.
 Note that if this list is too restrictive, the front-end will fail to create a SocketIO connection to the back-end.
+The existing default ``["*"]`` allows all origins. Set the value to ``null``
+to use Socket.IO's same-origin default, or list the specific origins needed by
+your deployment. An empty list disables Engine.IO's CORS handling; it does not
+enable same-origin enforcement.
+
+``RATE_LIMITER_ENABLED``
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Enables upstream-style request rate limiting. This is disabled by default to
+preserve existing installations. When enabled, ``RATELIMIT_DEFAULT`` defaults
+to ``150000 per day;6000 per hour`` and ``RATELIMIT_STORAGE_URI`` defaults to
+``memory://``. In-memory limits are per process; use an appropriate shared
+storage backend for multiple workers. ``RATELIMIT_HEADERS_ENABLED`` controls
+rate-limit response headers.
+
+``ACCESS_LOG_ENABLED``
+~~~~~~~~~~~~~~~~~~~~~~
+
+Enables access logs for authenticated requests, excluding static files and
+high-frequency login status and session refresh requests. This is disabled by
+default. Logs contain usernames, client IP addresses, request paths and status
+codes; configure log retention and proxy trust appropriately.
+
+``CSP_ENABLED``
+~~~~~~~~~~~~~~~
+
+Enables Content Security Policy response headers. This is disabled by default.
+Set ``CSP_REPORT_ONLY`` to ``True`` to evaluate a policy without enforcing it,
+and customize ``CSP_POLICY`` for the site's scripts, video streams, and other
+resources before enabling enforcement. ``CSP_REPORT_URI`` may specify an
+existing report collector. The default policy includes upstream's inline and
+eval allowances and should be tightened where practical.
 
 ``CERT``
 ~~~~~~~~

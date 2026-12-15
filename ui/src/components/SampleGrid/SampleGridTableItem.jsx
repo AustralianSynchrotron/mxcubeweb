@@ -213,16 +213,13 @@ export class SampleGridTableItem extends React.Component {
                 <Badge
                   href={limsLink}
                   target="_blank"
+                  rel="noopener noreferrer"
                   bg="light"
                   text="primary"
                   ref={(ref) => {
                     this.pacronym = ref;
                   }}
                   className="samples-grid-table-item-name-protein-acronym ms-1"
-                  data-type="text"
-                  data-pk="1"
-                  data-url="/post"
-                  data-title="Enter protein acronym"
                 >
                   {this.sampleDisplayName()}
                 </Badge>
